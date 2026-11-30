@@ -69,4 +69,15 @@ describe("<HeatCard /> Component", () => {
     const inner = container.querySelector(".card-inner");
     expect(inner?.classList.contains("flipped")).toBe(true);
   });
+
+  it("renders selectedValue badge when selectedValue is defined", () => {
+    render(
+      <HeatCard
+        card={{ id: "split-1", type: "1 | 5", faceUp: true, selectedValue: 5 }}
+      />
+    );
+
+    expect(screen.getByText("1 | 5")).toBeDefined();
+    expect(screen.getByText("5")).toBeDefined();
+  });
 });

@@ -8,6 +8,7 @@ import {
   moveHeatToDiscard,
   playCardFromHand,
   recycleDiscardPile,
+  setCardSelectedValue,
   setupInitialGame,
   unplayCardToHand,
 } from "../logic/gameLogic";
@@ -26,15 +27,26 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return drawOneCard(state);
 
     case "PLAY_CARD_FROM_HAND":
-      return playCardFromHand(state, action.payload.cardId);
+      return playCardFromHand(
+        state,
+        action.payload.cardId,
+        action.payload.selectedValue
+      );
 
     case "UNPLAY_CARD_TO_HAND":
       return unplayCardToHand(state, action.payload.cardId);
 
     case "MOVE_CARD": {
-      const { cardId, from, to } = action.payload;
-      return moveCardBetweenPiles(state, cardId, from, to);
+      const { cardId, from, to, selectedValue } = action.payload;
+      return moveCardBetweenPiles(state, cardId, from, to, selectedValue);
     }
+
+    case "SET_CARD_SELECTED_VALUE":
+      return setCardSelectedValue(
+        state,
+        action.payload.cardId,
+        action.payload.selectedValue
+      );
 
     case "MOVE_HEAT_TO_DISCARD":
       return moveHeatToDiscard(state);

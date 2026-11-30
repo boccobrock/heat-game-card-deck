@@ -35,7 +35,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
         title="Play cards and resolve speed/effects"
       >
         <span className="button-text">
-          {isProcessing ? "Resolving..." : `Play Cards (Total: ${playTotal})`}
+          {`Play Cards (Total: ${playTotal})`}
         </span>
       </button>
     </div>

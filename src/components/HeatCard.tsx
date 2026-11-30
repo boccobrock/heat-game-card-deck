@@ -75,6 +75,11 @@ export const HeatCard: React.FC<HeatCardProps> = ({
         {/* Front Face */}
         <div className={`card-front card-shadow heat-card-front ${typeClass}`}>
           <span className="card-number">{card.type}</span>
+          {card.selectedValue !== undefined && (
+            <span className="card-selected-badge" title={`Selected value: ${card.selectedValue}`}>
+              {card.selectedValue}
+            </span>
+          )}
         </div>
 
         {/* Back Face */}

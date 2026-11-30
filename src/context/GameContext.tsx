@@ -6,20 +6,24 @@ import React, {
   useMemo,
   useRef,
   useEffect,
+  useState,
 } from "react";
-import { GameAction, GameState, PileName } from "../types/game";
+import { GameAction, GameState, HeatCard, PileName } from "../types/game";
 import { gameReducer, initialGameState } from "./gameReducer";
-import { calculatePlayPileTotal } from "../logic/gameLogic";
+import { getPlayButtonTotal } from "../logic/gameLogic";
 
 interface GameContextValue {
   state: GameState;
   dispatch: React.Dispatch<GameAction>;
   playPileTotal: number;
+  choiceModalCard: HeatCard | null;
+  selectCardValue: (cardId: string, value: number) => void;
+  closeChoiceModal: () => void;
   drawCards: () => Promise<void>;
   drawOneCard: () => void;
-  playCard: (cardId: string) => void;
+  playCard: (cardId: string, selectedValue?: number) => void;
   unplayCard: (cardId: string) => void;
-  moveCard: (cardId: string, from: PileName, to: PileName) => void;
+  moveCard: (cardId: string, from: PileName, to: PileName, selectedValue?: number) => void;
   moveHeatToDiscard: () => void;
   recycleDiscardPile: () => void;
   playCards: () => Promise<void>;
@@ -30,6 +34,7 @@ const GameContext = createContext<GameContextValue | null>(null);
 
 export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, dispatch] = useReducer(gameReducer, initialGameState);
+  const [choiceModalCard, setChoiceModalCard] = useState<HeatCard | null>(null);
 
   // Keep a mutable ref to latest state for asynchronous action sequences
   const stateRef = useRef(state);
@@ -38,8 +43,20 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [state]);
 
   const playPileTotal = useMemo(() => {
-    return calculatePlayPileTotal(state.playPile);
-  }, [state.playPile]);
+    return getPlayButtonTotal(state);
+  }, [state]);
+
+  const selectCardValue = useCallback((cardId: string, value: number) => {
+    dispatch({
+      type: "SET_CARD_SELECTED_VALUE",
+      payload: { cardId, selectedValue: value },
+    });
+    setChoiceModalCard(null);
+  }, []);
+
+  const closeChoiceModal = useCallback(() => {
+    setChoiceModalCard(null);
+  }, []);
 
   /**
    * Draw cards up to 7 with 100ms stagger between each card (matching original deal delay)
@@ -72,27 +89,53 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     dispatch({ type: "DRAW_ONE_CARD" });
   }, []);
 
-  const playCard = useCallback((cardId: string) => {
-    dispatch({ type: "PLAY_CARD_FROM_HAND", payload: { cardId } });
+  const playCard = useCallback((cardId: string, selectedValue?: number) => {
+    const card = stateRef.current.hand.find((c) => c.id === cardId);
+    if (!card) return;
+
+    dispatch({
+      type: "PLAY_CARD_FROM_HAND",
+      payload: { cardId, selectedValue },
+    });
+
+    if (card.type.includes("|") && selectedValue === undefined) {
+      setChoiceModalCard(card);
+    }
   }, []);
 
   const unplayCard = useCallback((cardId: string) => {
+    setChoiceModalCard((prev) => (prev?.id === cardId ? null : prev));
     dispatch({ type: "UNPLAY_CARD_TO_HAND", payload: { cardId } });
   }, []);
 
-  const moveCard = useCallback((cardId: string, from: PileName, to: PileName) => {
-    dispatch({ type: "MOVE_CARD", payload: { cardId, from, to } });
-  }, []);
+  const moveCard = useCallback(
+    (cardId: string, from: PileName, to: PileName, selectedValue?: number) => {
+      const card = stateRef.current[from].find((c) => c.id === cardId);
+      dispatch({
+        type: "MOVE_CARD",
+        payload: { cardId, from, to, selectedValue },
+      });
+
+      if (to === "playPile" && card && card.type.includes("|") && selectedValue === undefined) {
+        setChoiceModalCard(card);
+      }
+    },
+    []
+  );
 
   const moveHeatToDiscardAction = useCallback(() => {
     dispatch({ type: "MOVE_HEAT_TO_DISCARD" });
   }, []);
 
   const recycleDiscardPileAction = useCallback(() => {
-    dispatch({ type: "RECYCLE_DISCARD_PILE" });
+    const currentState = stateRef.current;
+    if (currentState.drawPile.length === 0 && currentState.discardPile.length > 0) {
+      dispatch({ type: "RECYCLE_DISCARD_PILE" });
+    }
   }, []);
 
   const resetGame = useCallback(() => {
+    setChoiceModalCard(null);
     dispatch({ type: "INITIALIZE_GAME" });
   }, []);
 
@@ -163,6 +206,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       state,
       dispatch,
       playPileTotal,
+      choiceModalCard,
+      selectCardValue,
+      closeChoiceModal,
       drawCards,
       drawOneCard,
       playCard,
@@ -176,6 +222,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [
       state,
       playPileTotal,
+      choiceModalCard,
+      selectCardValue,
+      closeChoiceModal,
       drawCards,
       drawOneCard,
       playCard,

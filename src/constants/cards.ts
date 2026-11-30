@@ -4,7 +4,13 @@ export interface CardConfig {
   type: CardType;
 }
 
-export const INITIAL_HEAT_CARDS: CardConfig[] = [
+/**
+ * Standard starting deck for Heat: Pedal to the Metal (18 cards)
+ * - 12 Speed cards (three each of 1, 2, 3, 4)
+ * - 3 Starter Upgrade cards ('H', '4+', '1 | 5')
+ * - 3 Stress cards ('+')
+ */
+export const INITIAL_DECK_CARDS: CardConfig[] = [
   { type: "1" },
   { type: "1" },
   { type: "1" },
@@ -23,13 +29,9 @@ export const INITIAL_HEAT_CARDS: CardConfig[] = [
   { type: "+" },
   { type: "+" },
   { type: "+" },
-  { type: "H" },
-  { type: "H" },
-  { type: "H" },
-  { type: "H" },
-  { type: "H" },
-  { type: "H" },
 ];
+
+export const INITIAL_HEAT_CARDS: CardConfig[] = INITIAL_DECK_CARDS;
 
 export const MAX_HAND_SIZE = 7;
 export const INITIAL_HEAT_PILE_SIZE = 6;

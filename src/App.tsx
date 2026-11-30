@@ -4,12 +4,16 @@ import { CardPile } from "./components/CardPile";
 import { Hand } from "./components/Hand";
 import { PlayArea } from "./components/PlayArea";
 import { ActionButtons } from "./components/ActionButtons";
+import { CardValueChoiceModal } from "./components/CardValueChoiceModal";
 import "./styles/theme.css";
 
 const HeatGameBoard: React.FC = () => {
   const {
     state,
     playPileTotal,
+    choiceModalCard,
+    selectCardValue,
+    closeChoiceModal,
     drawCards,
     drawOneCard,
     playCard,
@@ -23,6 +27,7 @@ const HeatGameBoard: React.FC = () => {
 
   const canDraw = state.hand.length < 7 && state.drawPile.length > 0;
   const canPlay = state.playPile.length > 0;
+  const canRecycleDiscard = state.drawPile.length === 0 && state.discardPile.length > 0;
 
   return (
     <div className="game-container">
@@ -69,7 +74,7 @@ const HeatGameBoard: React.FC = () => {
           cards={state.discardPile}
           layout="stack"
           emptyIcon="🗑️"
-          clickable={state.discardPile.length > 0 && !state.isProcessing}
+          clickable={canRecycleDiscard && !state.isProcessing}
           droppable={!state.isProcessing}
           onCardDrop={(cardId, fromPile) => {
             if (fromPile === "heatPile") {
@@ -83,13 +88,15 @@ const HeatGameBoard: React.FC = () => {
             }
           }}
           onClick={() => {
-            if (state.discardPile.length > 0 && !state.isProcessing) {
+            if (canRecycleDiscard && !state.isProcessing) {
               recycleDiscardPile();
             }
           }}
           title={
-            state.discardPile.length > 0
+            canRecycleDiscard
               ? "Click to recycle discard pile into draw pile (shuffled)"
+              : state.drawPile.length > 0
+              ? "Draw pile must be empty to recycle discard pile"
               : "Drop cards here or discard"
           }
         />
@@ -148,6 +155,14 @@ const HeatGameBoard: React.FC = () => {
           Reset Game
         </button>
       </div>
+
+      {/* Modal for cards with '|' symbol */}
+      <CardValueChoiceModal
+        isOpen={Boolean(choiceModalCard)}
+        card={choiceModalCard}
+        onSelectValue={selectCardValue}
+        onClose={closeChoiceModal}
+      />
     </div>
   );
 };

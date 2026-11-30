@@ -45,9 +45,38 @@ describe("<ActionButtons /> Component", () => {
     );
 
     const drawButton = screen.getByRole("button", { name: /\+ Draw Cards/i });
-    const playButton = screen.getByRole("button", { name: /Resolving/i });
+    const playButton = screen.getByRole("button", { name: /Play Cards/i });
 
     expect((drawButton as HTMLButtonElement).disabled).toBe(true);
     expect((playButton as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("updates play button label with new total while resolving a plus card", () => {
+    const { rerender } = render(
+      <ActionButtons
+        onDraw={vi.fn()}
+        onPlay={vi.fn()}
+        playTotal={3}
+        canDraw={false}
+        canPlay={true}
+        isProcessing={true}
+      />
+    );
+
+    expect(screen.getByText("Play Cards (Total: 3)")).toBeDefined();
+
+    // After drawing a valid number card (e.g. 4), total updates to 7
+    rerender(
+      <ActionButtons
+        onDraw={vi.fn()}
+        onPlay={vi.fn()}
+        playTotal={7}
+        canDraw={false}
+        canPlay={true}
+        isProcessing={true}
+      />
+    );
+
+    expect(screen.getByText("Play Cards (Total: 7)")).toBeDefined();
   });
 });
