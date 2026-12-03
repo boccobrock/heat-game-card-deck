@@ -42,6 +42,13 @@ export function createHeatCards(count: number = INITIAL_HEAT_PILE_SIZE): HeatCar
 }
 
 /**
+ * Returns true if a card has a '+' symbol (both '+' and '<number>+' cards like '4+')
+ */
+export function hasPlusEffect(card: HeatCard): boolean {
+  return card.type.includes("+");
+}
+
+/**
  * Extract numerical options from a card with '|' in its type (e.g. '1 | 5' -> [1, 5])
  */
 export function getCardSplitValues(card: HeatCard): number[] {

@@ -9,6 +9,7 @@ import {
   finishPlayCards,
   getCardSplitValues,
   getPlayButtonTotal,
+  hasPlusEffect,
   moveCardBetweenPiles,
   moveHeatToDiscard,
   playCardFromHand,
@@ -46,7 +47,7 @@ describe("Game Logic - Pure Functions", () => {
     expect(state.playPile).toHaveLength(0);
   });
 
-  it("calculates play pile total correctly including '1 | 5' and special cards", () => {
+  it("calculates play pile total correctly including '1 | 5', '4+', and special cards", () => {
     const total = calculatePlayPileTotal([
       { id: "1", type: "1", faceUp: true },
       { id: "2", type: "3", faceUp: true },
@@ -54,9 +55,19 @@ describe("Game Logic - Pure Functions", () => {
       { id: "4", type: "1 | 5", faceUp: true },
       { id: "5", type: "+", faceUp: true },
       { id: "6", type: "H", faceUp: true },
+      { id: "7", type: "4+", faceUp: true },
     ]);
-    // 1 + 3 + 4 + 1 = 9
-    expect(total).toBe(9);
+    // 1 + 3 + 4 + 1 + 4 = 13
+    expect(total).toBe(13);
+  });
+
+  it("identifies cards with '+' symbol via hasPlusEffect", () => {
+    expect(hasPlusEffect({ id: "p1", type: "+", faceUp: true })).toBe(true);
+    expect(hasPlusEffect({ id: "p2", type: "4+", faceUp: true })).toBe(true);
+    expect(hasPlusEffect({ id: "p3", type: "2+", faceUp: true })).toBe(true);
+    expect(hasPlusEffect({ id: "s1", type: "4", faceUp: true })).toBe(false);
+    expect(hasPlusEffect({ id: "s2", type: "1 | 5", faceUp: true })).toBe(false);
+    expect(hasPlusEffect({ id: "h1", type: "H", faceUp: true })).toBe(false);
   });
 
   it("extracts split values from a card with '|'", () => {

@@ -10,7 +10,7 @@ import React, {
 } from "react";
 import { GameAction, GameState, HeatCard, PileName } from "../types/game";
 import { gameReducer, initialGameState } from "./gameReducer";
-import { getPlayButtonTotal } from "../logic/gameLogic";
+import { getPlayButtonTotal, hasPlusEffect } from "../logic/gameLogic";
 
 interface GameContextValue {
   state: GameState;
@@ -32,8 +32,11 @@ interface GameContextValue {
 
 const GameContext = createContext<GameContextValue | null>(null);
 
-export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [state, dispatch] = useReducer(gameReducer, initialGameState);
+export const GameProvider: React.FC<{
+  children: React.ReactNode;
+  initialState?: GameState;
+}> = ({ children, initialState = initialGameState }) => {
+  const [state, dispatch] = useReducer(gameReducer, initialState);
   const [choiceModalCard, setChoiceModalCard] = useState<HeatCard | null>(null);
 
   // Keep a mutable ref to latest state for asynchronous action sequences
@@ -158,7 +161,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     dispatch({ type: "SET_PROCESSING", payload: true });
 
-    const plusCards = currentState.playPile.filter((c) => c.type === "+");
+    const plusCards = currentState.playPile.filter(hasPlusEffect);
 
     if (plusCards.length > 0) {
       for (let i = 0; i < plusCards.length; i++) {
